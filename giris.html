@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Depo Yönetim Sistemi - Giriş</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #1a56db, #1e3a8a);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .giris-kutu {
+      background: #fff;
+      border-radius: 16px;
+      padding: 40px;
+      width: 380px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .logo .ikon { font-size: 48px; }
+    .logo h1 { font-size: 20px; font-weight: 700; color: #1e293b; margin-top: 8px; }
+    .logo p { font-size: 13px; color: #64748b; margin-top: 4px; }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      font-size: 13px; font-weight: 500; color: #374151;
+      display: block; margin-bottom: 6px;
+    }
+    .form-group input {
+      width: 100%; padding: 11px 14px;
+      border: 1.5px solid #e2e8f0; border-radius: 8px;
+      font-size: 14px; color: #1e293b; outline: none;
+      transition: border 0.2s;
+    }
+    .form-group input:focus { border-color: #1a56db; }
+
+    .btn-giris {
+      width: 100%; padding: 12px;
+      background: #1a56db; color: #fff;
+      border: none; border-radius: 8px;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer; margin-top: 8px;
+      transition: background 0.2s;
+    }
+    .btn-giris:hover { background: #1e40af; }
+
+    .hata {
+      background: #fee2e2; color: #991b1b;
+      border-radius: 8px; padding: 10px 14px;
+      font-size: 13px; margin-top: 12px;
+      display: none;
+    }
+
+    .alt-bilgi {
+      text-align: center; margin-top: 20px;
+      font-size: 12px; color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+<div class="giris-kutu">
+  <div class="logo">
+    <img src="http://127.0.0.1:5000/logo.png" style="width:200px; margin-bottom:8px;" />
+    <h1>Depo Yönetim Sistemi</h1>
+    <p>Balıkesir Merkez Depo</p>
+  </div>
+
+  <div class="form-group">
+    <label>Kullanıcı Adı</label>
+    <input type="text" id="kullanici" placeholder="kullanici_adi" />
+  </div>
+  <div class="form-group">
+    <label>Şifre</label>
+    <input type="password" id="sifre" placeholder="••••••••" onkeydown="if(event.key==='Enter') girisYap()" />
+  </div>
+
+  <button class="btn-giris" onclick="girisYap()">Giriş Yap</button>
+  <div class="hata" id="hata-mesaj">❌ Kullanıcı adı veya şifre hatalı!</div>
+
+  <div class="alt-bilgi">Balıkesir Merkez Depo © 2026</div>
+</div>
+
+<script>
+  async function girisYap() {
+    const kullanici_adi = document.getElementById('kullanici').value.trim();
+    const sifre = document.getElementById('sifre').value.trim();
+
+    if (!kullanici_adi || !sifre) {
+      document.getElementById('hata-mesaj').style.display = 'block';
+      document.getElementById('hata-mesaj').textContent = '❌ Lütfen tüm alanları doldurun!';
+      return;
+    }
+
+    const res = await fetch('http://127.0.0.1:5000/api/giris', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kullanici_adi, sifre })
+    });
+
+    const data = await res.json();
+
+    if (data.basarili) {
+      // Kullanıcı bilgilerini kaydet
+      localStorage.setItem('kullanici', JSON.stringify({
+        ad_soyad: data.ad_soyad,
+        rol: data.rol
+      }));
+      // Ana sayfaya yönlendir
+      window.location.href = 'http://127.0.0.1:5000/';
+    } else {
+      document.getElementById('hata-mesaj').style.display = 'block';
+      document.getElementById('hata-mesaj').textContent = '❌ Kullanıcı adı veya şifre hatalı!';
+    }
+  }
+</script>
+
+</body>
+</html>
